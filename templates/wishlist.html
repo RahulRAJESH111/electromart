@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<section class="wishlist-page py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item active">Wishlist</li>
+            </ol>
+        </nav>
+
+        <h2 class="page-title mb-4"><i class="fas fa-heart"></i> My Wishlist</h2>
+
+        {% if items %}
+        <div class="row g-4">
+            {% for product in items %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card">
+                    {% if product.discount > 0 %}
+                    <span class="discount-badge">-{{ product.discount|int }}%</span>
+                    {% endif %}
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x300/0d1b2a/00d4aa?text={{ product.name[:10] }}" alt="{{ product.name }}">
+                        {% endif %}
+                        <div class="product-overlay">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}" class="btn btn-sm btn-light">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h5 class="product-name">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}">{{ product.name }}</a>
+                        </h5>
+                        <div class="product-price">
+                            {% if product.discount > 0 %}
+                            <span class="original-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price * (1 - product.discount/100)) }}</span>
+                            {% else %}
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <form action="{{ url_for('add_to_cart') }}" method="POST" class="flex-grow-1">
+                                <input type="hidden" name="product_id" value="{{ product._id }}">
+                                <button type="submit" class="btn btn-add-cart w-100 btn-sm">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                            <form action="{{ url_for('toggle_wishlist') }}" method="POST">
+                                <input type="hidden" name="product_id" value="{{ product._id }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove from Wishlist">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-cart text-center py-5">
+            <i class="far fa-heart fa-5x text-muted mb-4"></i>
+            <h3>Your wishlist is empty</h3>
+            <p class="text-muted mb-4">Save your favorite products here for later.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag"></i> Browse Products
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

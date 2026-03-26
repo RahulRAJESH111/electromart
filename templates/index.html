@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ═══ Hero Banner Carousel ═══ -->
+<section class="hero-section">
+    <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" data-bs-interval="5000">
+                <div class="hero-slide hero-slide-1">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-lg-6 col-md-7">
+                                <div class="hero-content animate-fade-in-up">
+                                    <span class="hero-badge">New Arrivals</span>
+                                    <h1>Latest Smartphones</h1>
+                                    <p>Discover the newest flagship phones with cutting-edge technology. Up to <strong>30% OFF</strong> on selected models.</p>
+                                    <a href="{{ url_for('products', category='mobiles') }}" class="btn btn-hero">
+                                        Shop Now <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-md-5 d-none d-md-block">
+                                <div class="hero-image-container">
+                                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&h=500&fit=crop" alt="Smartphone" class="hero-product-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" data-bs-interval="5000">
+                <div class="hero-slide hero-slide-2">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-lg-6 col-md-7">
+                                <div class="hero-content animate-fade-in-up">
+                                    <span class="hero-badge">Best Deals</span>
+                                    <h1>Premium Laptops</h1>
+                                    <p>Power up your productivity with our range of high-performance laptops. Starting from <strong>₹29,999</strong>.</p>
+                                    <a href="{{ url_for('products', category='laptops') }}" class="btn btn-hero">
+                                        Explore <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-md-5 d-none d-md-block">
+                                <div class="hero-image-container">
+                                    <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&h=500&fit=crop" alt="Laptop" class="hero-product-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" data-bs-interval="5000">
+                <div class="hero-slide hero-slide-3">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-lg-6 col-md-7">
+                                <div class="hero-content animate-fade-in-up">
+                                    <span class="hero-badge">Mega Sale</span>
+                                    <h1>Audio & Accessories</h1>
+                                    <p>Immerse yourself in premium sound. Headphones, speakers & more at unbeatable prices.</p>
+                                    <a href="{{ url_for('products', category='headphones') }}" class="btn btn-hero">
+                                        Shop Audio <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 col-md-5 d-none d-md-block">
+                                <div class="hero-image-container">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=500&fit=crop" alt="Headphones" class="hero-product-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</section>
+
+<!-- ═══ Features Bar ═══ -->
+<section class="features-bar">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item animate-fade-in-up delay-1">
+                    <i class="fas fa-truck"></i>
+                    <div>
+                        <h6>Free Shipping</h6>
+                        <p>On orders over ₹999</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item animate-fade-in-up delay-2">
+                    <i class="fas fa-undo"></i>
+                    <div>
+                        <h6>Easy Returns</h6>
+                        <p>30-day return policy</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item animate-fade-in-up delay-3">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h6>Secure Payment</h6>
+                        <p>100% secure checkout</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item animate-fade-in-up delay-4">
+                    <i class="fas fa-headset"></i>
+                    <div>
+                        <h6>24/7 Support</h6>
+                        <p>Dedicated support team</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Categories Section ═══ -->
+<section class="categories-section py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle">Browse our wide range of electronics categories</p>
+        </div>
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="{{ url_for('products', category=cat.slug) }}" class="category-card">
+                    <div class="category-icon">
+                        <i class="{{ cat.icon }}"></i>
+                    </div>
+                    <h6>{{ cat.name }}</h6>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Hot Deals Section ═══ -->
+{% if deals %}
+<section class="deals-section py-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title"><i class="fas fa-fire text-danger"></i> Hot Deals</h2>
+                <p class="section-subtitle">Limited time offers on top electronics</p>
+            </div>
+            <a href="{{ url_for('products', sort='discount') }}" class="btn btn-outline-primary">View All Deals</a>
+        </div>
+        <div class="row g-4">
+            {% for product in deals %}
+            <div class="col-lg-3 col-md-6">
+                <div class="product-card deal-card">
+                    {% if product.discount > 0 %}
+                    <span class="discount-badge">-{{ product.discount|int }}%</span>
+                    {% endif %}
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x300/1a1a2e/e94560?text={{ product.name[:10] }}" alt="{{ product.name }}">
+                        {% endif %}
+                        <div class="product-overlay">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}" class="btn btn-sm btn-light">
+                                <i class="fas fa-eye"></i> Quick View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category|capitalize }}</span>
+                        <h5 class="product-name">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}">{{ product.name }}</a>
+                        </h5>
+                        <div class="product-rating">
+                            {% set rating = product.get('avg_rating', 0) %}
+                            {% for i in range(5) %}
+                                {% if i < rating|int %}
+                                <i class="fas fa-star"></i>
+                                {% elif i < rating %}
+                                <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="rating-count">({{ product.get('review_count', 0) }})</span>
+                        </div>
+                        <div class="product-price">
+                            {% if product.discount > 0 %}
+                            <span class="original-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price * (1 - product.discount/100)) }}</span>
+                            {% else %}
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            {% endif %}
+                        </div>
+                        <form action="{{ url_for('add_to_cart') }}" method="POST" class="mt-2">
+                            <input type="hidden" name="product_id" value="{{ product._id }}">
+                            <input type="hidden" name="next" value="{{ request.url }}">
+                            <button type="submit" class="btn btn-add-cart w-100">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ Featured Products Section ═══ -->
+<section class="featured-section py-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title">Featured Products</h2>
+                <p class="section-subtitle">Handpicked electronics just for you</p>
+            </div>
+            <a href="{{ url_for('products') }}" class="btn btn-outline-primary">View All Products</a>
+        </div>
+        <div class="row g-4">
+            {% for product in featured %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card">
+                    {% if product.discount > 0 %}
+                    <span class="discount-badge">-{{ product.discount|int }}%</span>
+                    {% endif %}
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="https://via.placeholder.com/300x300/0d1b2a/00d4aa?text={{ product.name[:10] }}" alt="{{ product.name }}">
+                        {% endif %}
+                        <div class="product-overlay">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}" class="btn btn-sm btn-light">
+                                <i class="fas fa-eye"></i> Quick View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category|capitalize }}</span>
+                        <h5 class="product-name">
+                            <a href="{{ url_for('product_detail', product_id=product._id) }}">{{ product.name }}</a>
+                        </h5>
+                        <div class="product-rating">
+                            {% set rating = product.get('avg_rating', 0) %}
+                            {% for i in range(5) %}
+                                {% if i < rating|int %}
+                                <i class="fas fa-star"></i>
+                                {% elif i < rating %}
+                                <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="rating-count">({{ product.get('review_count', 0) }})</span>
+                        </div>
+                        <div class="product-price">
+                            {% if product.discount > 0 %}
+                            <span class="original-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price * (1 - product.discount/100)) }}</span>
+                            {% else %}
+                            <span class="sale-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                            {% endif %}
+                        </div>
+                        <form action="{{ url_for('add_to_cart') }}" method="POST" class="mt-2">
+                            <input type="hidden" name="product_id" value="{{ product._id }}">
+                            <input type="hidden" name="next" value="{{ request.url }}">
+                            <button type="submit" class="btn btn-add-cart w-100">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not featured %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No products available yet</h4>
+            <p class="text-muted">Check back soon for amazing electronics deals!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ═══ Newsletter Section ═══ -->
+<section class="newsletter-section py-5">
+    <div class="container">
+        <div class="newsletter-box text-center">
+            <h3><i class="fas fa-envelope-open-text"></i> Subscribe to Our Newsletter</h3>
+            <p>Get the latest deals and offers delivered to your inbox</p>
+            <form class="newsletter-form">
+                <div class="input-group">
+                    <input type="email" class="form-control" placeholder="Enter your email address">
+                    <button class="btn btn-accent" type="button">Subscribe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

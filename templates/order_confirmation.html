@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed{% endblock %}
+
+{% block content %}
+<section class="confirmation-page py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="confirmation-card text-center">
+                    <div class="confirmation-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Order Placed Successfully!</h2>
+                    <p class="text-muted">Thank you for your purchase. Your order has been confirmed.</p>
+
+                    <div class="order-id-box">
+                        <span>Order ID:</span>
+                        <strong>#{{ order._id|string|truncate(12, True, '') }}</strong>
+                    </div>
+
+                    <div class="order-details-card mt-4 text-start">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-box"></i> Order Details</h6>
+                                <p><strong>Status:</strong> 
+                                    <span class="badge bg-warning">{{ order.order_status|capitalize }}</span>
+                                </p>
+                                <p><strong>Payment:</strong> 
+                                    {% if order.payment_method == 'cod' %}
+                                    <span class="badge bg-info">Cash on Delivery</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Paid via Stripe</span>
+                                    {% endif %}
+                                </p>
+                                <p><strong>Date:</strong> {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                                <p><strong>Total:</strong> <span class="text-primary fw-bold">₹{{ "{:,.0f}".format(order.total_price) }}</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-map-marker-alt"></i> Shipping Address</h6>
+                                <p>
+                                    {{ order.address.full_name }}<br>
+                                    {{ order.address.address_line1 }}<br>
+                                    {% if order.address.address_line2 %}{{ order.address.address_line2 }}<br>{% endif %}
+                                    {{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}<br>
+                                    Phone: {{ order.address.phone }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h6><i class="fas fa-shopping-bag"></i> Items Ordered</h6>
+                        <div class="confirmation-items">
+                            {% for item in order.products %}
+                            <div class="confirmation-item">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if item.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + item.image) }}" 
+                                         alt="{{ item.name }}" class="confirmation-item-img">
+                                    {% else %}
+                                    <div class="confirmation-item-placeholder">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ item.name }}</strong>
+                                        <br><small class="text-muted">Qty: {{ item.quantity }} × ₹{{ "{:,.0f}".format(item.discounted_price) }}</small>
+                                    </div>
+                                </div>
+                                <strong>₹{{ "{:,.0f}".format(item.subtotal) }}</strong>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-3 justify-content-center flex-wrap">
+                        <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                            <i class="fas fa-box"></i> View My Orders
+                        </a>
+                        <a href="{{ url_for('products') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

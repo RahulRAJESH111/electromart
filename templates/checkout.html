@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<section class="checkout-page py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('cart') }}">Cart</a></li>
+                <li class="breadcrumb-item active">Checkout</li>
+            </ol>
+        </nav>
+
+        <h2 class="page-title mb-4"><i class="fas fa-credit-card"></i> Checkout</h2>
+
+        <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+            <div class="row g-4">
+                <!-- Shipping Address -->
+                <div class="col-lg-7">
+                    <div class="checkout-card">
+                        <h5 class="card-section-title">
+                            <i class="fas fa-map-marker-alt"></i> Shipping Address
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="full_name" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" 
+                                       value="{{ current_user.name }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="address_line1" class="form-label">Address Line 1 *</label>
+                                <input type="text" class="form-control" id="address_line1" name="address_line1" 
+                                       placeholder="House No., Building, Street" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="address_line2" class="form-label">Address Line 2</label>
+                                <input type="text" class="form-control" id="address_line2" name="address_line2" 
+                                       placeholder="Area, Landmark (Optional)">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="city" class="form-label">City *</label>
+                                <input type="text" class="form-control" id="city" name="city" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="state" class="form-label">State *</label>
+                                <input type="text" class="form-control" id="state" name="state" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="pincode" class="form-label">PIN Code *</label>
+                                <input type="text" class="form-control" id="pincode" name="pincode" 
+                                       pattern="[0-9]{6}" maxlength="6" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" 
+                                       value="{{ current_user.phone }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="checkout-card mt-4">
+                        <h5 class="card-section-title">
+                            <i class="fas fa-wallet"></i> Payment Method
+                        </h5>
+                        <div class="payment-methods">
+                            <!-- Cash on Delivery -->
+                            <div class="payment-option selected">
+                                <input type="radio" name="payment_method" value="cod" id="cod" checked>
+                                <label for="cod" class="payment-label">
+                                    <span class="payment-icon">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </span>
+                                    <div class="payment-content">
+                                        <div class="payment-header">
+                                            <strong>Cash on Delivery</strong>
+                                            <span class="badge bg-success">Available</span>
+                                        </div>
+                                        <small class="text-muted">Pay when you receive your order</small>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <!-- Stripe Payment -->
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="stripe" id="stripe">
+                                <label for="stripe" class="payment-label">
+                                    <span class="payment-icon">
+                                        <i class="fab fa-cc-stripe"></i>
+                                    </span>
+                                    <div class="payment-content">
+                                        <div class="payment-header">
+                                            <strong>Pay with Card</strong>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-star"></i> Recommended
+                                            </span>
+                                        </div>
+                                        <small class="text-muted">Secure payment via Stripe</small>
+                                        <div class="payment-icons mt-2">
+                                            <i class="fab fa-cc-visa" title="Visa"></i>
+                                            <i class="fab fa-cc-mastercard" title="MasterCard"></i>
+                                            <i class="fab fa-cc-amex" title="American Express"></i>
+                                            <i class="fas fa-university" title="UPI"></i>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Security Badge -->
+                        <div class="payment-security mt-3">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Your payment is secured with 256-bit SSL encryption</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-lg-5">
+                    <div class="order-summary-card checkout-summary">
+                        <h5 class="summary-title">Order Summary</h5>
+                        <div class="checkout-items">
+                            {% for item in items %}
+                            <div class="checkout-item">
+                                <div class="checkout-item-img">
+                                    {% if item.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.name }}">
+                                    {% else %}
+                                    <img src="https://via.placeholder.com/60x60/0d1b2a/00d4aa?text=P" alt="{{ item.name }}">
+                                    {% endif %}
+                                    <span class="item-qty-badge">{{ item.quantity }}</span>
+                                </div>
+                                <div class="checkout-item-info">
+                                    <h6>{{ item.name }}</h6>
+                                    <small class="text-muted">Qty: {{ item.quantity }}</small>
+                                </div>
+                                <div class="checkout-item-price">
+                                    ₹{{ "{:,.0f}".format(item.subtotal) }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <hr>
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>₹{{ "{:,.0f}".format(total) }}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span class="text-success">{% if total >= 999 %}FREE{% else %}₹99{% endif %}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax (GST 18%)</span>
+                                <span>₹{{ "{:,.0f}".format(total * 0.18) }}</span>
+                            </div>
+                            <hr>
+                            <div class="summary-row total-row">
+                                <strong>Total</strong>
+                                {% set shipping = 0 if total >= 999 else 99 %}
+                                {% set grand_total = total + shipping + (total * 0.18) %}
+                                <strong class="text-primary fs-5">₹{{ "{:,.0f}".format(grand_total) }}</strong>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-checkout mt-3 btn-lg">
+                            <i class="fas fa-lock"></i> Place Order
+                        </button>
+                        <div class="text-center mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt"></i> Your payment information is secure
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

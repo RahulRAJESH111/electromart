@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="product-detail-page py-4">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Products</a></li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('products', category=product.category) }}">{{ product.category|capitalize }}</a>
+                </li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- ═══ Product Images ═══ -->
+            <div class="col-lg-5">
+                <div class="product-gallery">
+                    <div class="main-image" id="mainImage">
+                        {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" 
+                             alt="{{ product.name }}" id="mainProductImage">
+                        {% else %}
+                        <img src="https://via.placeholder.com/500x500/0d1b2a/00d4aa?text={{ product.name[:15] }}" 
+                             alt="{{ product.name }}" id="mainProductImage">
+                        {% endif %}
+                        {% if product.discount > 0 %}
+                        <span class="discount-badge-lg">-{{ product.discount|int }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    {% if product.get('additional_images') %}
+                    <div class="thumbnail-row mt-3">
+                        <div class="thumbnail active" onclick="changeImage(this)">
+                            {% if product.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="Main">
+                            {% endif %}
+                        </div>
+                        {% for img in product.additional_images %}
+                        <div class="thumbnail" onclick="changeImage(this)">
+                            <img src="{{ url_for('static', filename='uploads/' + img) }}" alt="Image {{ loop.index }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ═══ Product Info ═══ -->
+            <div class="col-lg-7">
+                <div class="product-detail-info">
+                    {% if product.get('brand') %}
+                    <span class="detail-brand">{{ product.brand }}</span>
+                    {% endif %}
+                    <h1 class="detail-title">{{ product.name }}</h1>
+
+                    <!-- Rating -->
+                    <div class="detail-rating mb-3">
+                        {% set rating = product.get('avg_rating', 0) %}
+                        <div class="stars">
+                            {% for i in range(5) %}
+                                {% if i < rating|int %}
+                                <i class="fas fa-star"></i>
+                                {% elif i < rating %}
+                                <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="rating-text">{{ rating }} out of 5</span>
+                        <span class="review-count">({{ product.get('review_count', 0) }} reviews)</span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="detail-price mb-3">
+                        {% if product.discount > 0 %}
+                        <span class="detail-original-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                        <span class="detail-sale-price">₹{{ "{:,.0f}".format(product.price * (1 - product.discount/100)) }}</span>
+                        <span class="detail-discount-badge">Save {{ product.discount|int }}%</span>
+                        {% else %}
+                        <span class="detail-sale-price">₹{{ "{:,.0f}".format(product.price) }}</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Stock Status -->
+                    <div class="stock-status mb-3">
+                        {% if product.stock > 10 %}
+                        <span class="badge bg-success"><i class="fas fa-check-circle"></i> In Stock</span>
+                        {% elif product.stock > 0 %}
+                        <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle"></i> Only {{ product.stock }} left!</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="detail-description mb-4">
+                        <h6>Description</h6>
+                        <p>{{ product.description }}</p>
+                    </div>
+
+                    <!-- Specifications -->
+                    {% if product.specifications %}
+                    <div class="detail-specs mb-4">
+                        <h6>Specifications</h6>
+                        <div class="specs-content">
+                            {{ product.specifications|safe }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    {% if product.stock > 0 %}
+                    <div class="detail-actions">
+                        <form action="{{ url_for('add_to_cart') }}" method="POST" class="d-flex gap-3 align-items-end flex-wrap">
+                            <input type="hidden" name="product_id" value="{{ product._id }}">
+                            <input type="hidden" name="next" value="{{ url_for('product_detail', product_id=product._id) }}">
+                            <div class="quantity-selector">
+                                <label class="form-label">Quantity</label>
+                                <div class="input-group" style="width: 140px;">
+                                    <button type="button" class="btn btn-outline-secondary qty-btn" onclick="changeQty(-1)">-</button>
+                                    <input type="number" class="form-control text-center" name="quantity" 
+                                           id="quantity" value="1" min="1" max="{{ product.stock }}">
+                                    <button type="button" class="btn btn-outline-secondary qty-btn" onclick="changeQty(1)">+</button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-add-cart btn-lg flex-grow-1">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+
+                        <div class="d-flex gap-2 mt-3">
+                            <!-- Wishlist -->
+                            <form action="{{ url_for('toggle_wishlist') }}" method="POST">
+                                <input type="hidden" name="product_id" value="{{ product._id }}">
+                                <button type="submit" class="btn {% if in_wishlist %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                    <i class="fas fa-heart"></i> {% if in_wishlist %}In Wishlist{% else %}Add to Wishlist{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> This product is currently out of stock. Please check back later.
+                    </div>
+                    {% endif %}
+
+                    <!-- Extra Info -->
+                    <div class="detail-extras mt-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="extra-item">
+                                    <i class="fas fa-truck"></i>
+                                    <span>Free Delivery</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="extra-item">
+                                    <i class="fas fa-undo"></i>
+                                    <span>30-Day Returns</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="extra-item">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>1 Year Warranty</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ Reviews Section ═══ -->
+        <div class="reviews-section mt-5">
+            <div class="section-header mb-4">
+                <h3><i class="fas fa-star"></i> Customer Reviews</h3>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="review-form-card mb-4">
+                <h5>Write a Review</h5>
+                <form action="{{ url_for('add_review') }}" method="POST">
+                    <input type="hidden" name="product_id" value="{{ product._id }}">
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <div class="star-rating-input">
+                            {% for i in range(5, 0, -1) %}
+                            <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {% if i == 5 %}checked{% endif %}>
+                            <label for="star{{ i }}"><i class="fas fa-star"></i></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Your Review</label>
+                        <textarea class="form-control" name="comment" id="comment" rows="3" 
+                                  placeholder="Share your experience with this product..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Review
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <div class="alert alert-info mb-4">
+                <a href="{{ url_for('login') }}">Login</a> to write a review.
+            </div>
+            {% endif %}
+
+            <!-- Reviews List -->
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">
+                                {{ review.user_name[0]|upper }}
+                            </div>
+                            <div>
+                                <strong>{{ review.user_name }}</strong>
+                                <div class="review-stars">
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}
+                                        <i class="fas fa-star"></i>
+                                        {% else %}
+                                        <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</span>
+                    </div>
+                    <p class="review-comment">{{ review.comment }}</p>
+                </div>
+                {% endfor %}
+
+                {% if not reviews %}
+                <div class="text-center py-4">
+                    <i class="far fa-comment-dots fa-3x text-muted mb-2"></i>
+                    <p class="text-muted">No reviews yet. Be the first to review this product!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ═══ Related Products ═══ -->
+        {% if related %}
+        <div class="related-section mt-5">
+            <div class="section-header mb-4">
+                <h3>Related Products</h3>
+            </div>
+            <div class="row g-4">
+                {% for prod in related %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="product-card">
+                        {% if prod.discount > 0 %}
+                        <span class="discount-badge">-{{ prod.discount|int }}%</span>
+                        {% endif %}
+                        <div class="product-image">
+                            {% if prod.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + prod.image) }}" alt="{{ prod.name }}">
+                            {% else %}
+                            <img src="https://via.placeholder.com/300x300/0d1b2a/00d4aa?text={{ prod.name[:10] }}" alt="{{ prod.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="product-info">
+                            <h5 class="product-name">
+                                <a href="{{ url_for('product_detail', product_id=prod._id) }}">{{ prod.name }}</a>
+                            </h5>
+                            <div class="product-price">
+                                {% if prod.discount > 0 %}
+                                <span class="original-price">₹{{ "{:,.0f}".format(prod.price) }}</span>
+                                <span class="sale-price">₹{{ "{:,.0f}".format(prod.price * (1 - prod.discount/100)) }}</span>
+                                {% else %}
+                                <span class="sale-price">₹{{ "{:,.0f}".format(prod.price) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% block extra_js %}
+<script>
+function changeImage(el) {
+    const img = el.querySelector('img');
+    document.getElementById('mainProductImage').src = img.src;
+    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function changeQty(delta) {
+    const input = document.getElementById('quantity');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(val, parseInt(input.max)));
+    input.value = val;
+}
+</script>
+{% endblock %}
+{% endblock %}

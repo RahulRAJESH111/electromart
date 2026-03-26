@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<section class="profile-page py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                <li class="breadcrumb-item active">My Profile</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Profile Sidebar -->
+            <div class="col-lg-4">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-circle">
+                            {% if user.profile_image %}
+                            <img src="{{ url_for('static', filename='uploads/' + user.profile_image) }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            {% else %}
+                            {{ user.name[0]|upper }}
+                            {% endif %}
+                        </div>
+                        <h4>{{ user.name }}</h4>
+                        <p class="text-muted">{{ user.email }}</p>
+                        <span class="badge bg-primary">Member since {{ user.created_at.strftime('%B %Y') }}</span>
+                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="document.querySelector('[href=\\#profile-info]').click()">
+                            <i class="fas fa-edit"></i> Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="profile-stats mt-3">
+                    <div class="stat-item">
+                        <i class="fas fa-box"></i>
+                        <div>
+                            <strong>{{ orders|length }}</strong>
+                            <span>Orders</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="profile-nav mt-3">
+                    <a href="#profile-info" class="profile-nav-item active" data-bs-toggle="tab">
+                        <i class="fas fa-user"></i> Profile Info
+                    </a>
+                    <a href="#orders" class="profile-nav-item" data-bs-toggle="tab">
+                        <i class="fas fa-box"></i> My Orders
+                    </a>
+                    <a href="#change-password" class="profile-nav-item" data-bs-toggle="tab">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <a href="{{ url_for('index') }}" class="profile-nav-item">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="col-lg-8">
+                <div class="tab-content">
+                    <!-- Profile Info Tab -->
+                    <div class="tab-pane fade show active" id="profile-info">
+                        <div class="content-card">
+                            <h5 class="card-section-title">
+                                <i class="fas fa-user-edit"></i> Edit Profile
+                            </h5>
+                            <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="profile_image" class="form-label">Profile Picture</label>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar-preview">
+                                                {% if user.profile_image %}
+                                                <img src="{{ url_for('static', filename='uploads/' + user.profile_image) }}" alt="Profile" id="avatarPreview" style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%;">
+                                                {% else %}
+                                                <div class="avatar-placeholder" id="avatarPreview" style="width: 80px; height: 80px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">{{ user.name[0]|upper }}</div>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <input type="file" class="form-control" id="profile_image" name="profile_image" accept="image/*" onchange="previewAvatar(this)">
+                                                <small class="text-muted">Allowed: PNG, JPG, JPEG, GIF, WEBP</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="name" class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" id="name" name="name" 
+                                               value="{{ user.name }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" 
+                                               value="{{ user.email }}" disabled>
+                                        <small class="text-muted">Email cannot be changed</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="phone" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phone" name="phone" 
+                                               value="{{ user.get('phone', '') }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Save Changes
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div class="tab-pane fade" id="orders">
+                        <div class="content-card">
+                            <h5 class="card-section-title">
+                                <i class="fas fa-box"></i> Order History
+                            </h5>
+                            {% if orders %}
+                            <div class="orders-list">
+                                {% for order in orders %}
+                                <div class="order-card">
+                                    <div class="order-header">
+                                        <div>
+                                            <strong>Order #{{ order._id|string|truncate(12, True, '') }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ order.created_at.strftime('%B %d, %Y') }}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge 
+                                                {% if order.order_status == 'delivered' %}bg-success
+                                                {% elif order.order_status == 'shipped' %}bg-info
+                                                {% elif order.order_status == 'cancelled' %}bg-danger
+                                                {% else %}bg-warning text-dark{% endif %}">
+                                                {{ order.order_status|capitalize }}
+                                            </span>
+                                            <br>
+                                            <strong class="text-primary">₹{{ "{:,.0f}".format(order.total_price) }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="order-items">
+                                        {% for item in order.products %}
+                                        <div class="order-item-mini">
+                                            {% if item.image %}
+                                            <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.name }}">
+                                            {% else %}
+                                            <div class="order-item-placeholder"><i class="fas fa-box"></i></div>
+                                            {% endif %}
+                                            <div>
+                                                <small>{{ item.name }}</small>
+                                                <br><small class="text-muted">Qty: {{ item.quantity }}</small>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="order-footer">
+                                        <small class="text-muted">
+                                            Payment: 
+                                            {% if order.payment_method == 'cod' %}Cash on Delivery
+                                            {% else %}Stripe{% endif %}
+                                            ({{ order.payment_status|capitalize }})
+                                        </small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No orders yet.</p>
+                                <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Change Password Tab -->
+                    <div class="tab-pane fade" id="change-password">
+                        <div class="content-card">
+                            <h5 class="card-section-title">
+                                <i class="fas fa-lock"></i> Change Password
+                            </h5>
+                            <form method="POST" action="{{ url_for('change_password') }}">
+                                <div class="row g-3">
+                                    <div class="col-md-12">
+                                        <label for="current_password" class="form-label">Current Password</label>
+                                        <input type="password" class="form-control" id="current_password" 
+                                               name="current_password" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="new_password" class="form-label">New Password</label>
+                                        <input type="password" class="form-control" id="new_password" 
+                                               name="new_password" required minlength="6">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="confirm_password" class="form-label">Confirm New Password</label>
+                                        <input type="password" class="form-control" id="confirm_password" 
+                                               name="confirm_password" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-key"></i> Update Password
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
